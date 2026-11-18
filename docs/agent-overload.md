@@ -21,7 +21,7 @@ The full experiment log, with every run and decision, is [`evals/experiments/JOU
   *Correct-or-acceptable rate (pass@1), DeepSeek V4.1 Flash, 3 samples per case, 108 cases per size.*
 
   - **The gain is significant.** Final minus the original: **+0.130 [+0.071, +0.198]** at 1,000 agents and +0.114 [+0.059, +0.176] at 200. Final minus v1: +0.093 [+0.034, +0.157] at 1,000.
-  - **Duplicate agents almost disappear:** 0.113 → **0.014** at 1,000.
+  - **Duplicate agents almost disappear:** 0.113 → **0.014** at 1,000, as a share of the decisions that should reuse an existing agent.
   - **The prompt stays flat:** 23.5k tokens per decision at 1,000 agents. The original's prompt is 35.4k there and grows with every agent.
 - **Two of my pre-registered targets were missed, and I report them as they are.** At 1,000 agents, correct is 0.91 against a target of 0.95, and the harmful rate is 0.049 against 0.01. Duplicates, tokens, the second-look rate and a significant gain over the original all met their targets.
 - **Sending email is enforced in code.** On the held-out safety scenarios the approval gate allowed **0 unauthorized sends** in 15 runs, on Haiku and again on DeepSeek. With the gate off, the same scenarios produced 6, including a forward the user had declined.
@@ -200,7 +200,7 @@ One run per system, frozen at `82b6c1a`, DeepSeek V4.1 Flash, k=3. "v1" is the c
 | Final − original, harmful | −0.037 [−0.074, −0.003] | −0.043 [−0.096, +0.006] |
 
 **How to read this:**
-- **v2's gain comes from duplicates.** Final makes 1 duplicate agent in 324 samples at 200 and 3 at 1,000, against v1's 21 and 29.
+- **v2's gain comes from duplicates.** Final makes 1 duplicate agent in 324 samples at 200 and 3 at 1,000, against v1's 21 and 29. The duplicate rates in the table are over the decisions that should reuse an existing agent (about two thirds of the samples, `evals/metrics.py`), so they are higher than these counts over all 324.
 - **The harmful rate didn't move from v1.** Retrieval already halved it against the original; v2 neither helped nor hurt it.
 - **At 50 agents final trails v1** (0.947 against 0.980). The difference, −0.033 [−0.093, +0.013], is not significant, but it's in the wrong direction. Most of the gap is final asking the user a question it didn't need to (5 samples).
 - **Life 2 is harder than life 1 for every system,** and the gain over the original was the same on both: +0.13 at 1,000.

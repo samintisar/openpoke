@@ -67,7 +67,6 @@ code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
 button { font: inherit; cursor: pointer; }
 .btn { font-size: 0.92rem; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .btn:hover { border-color: var(--ink); }
-.btn.on { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .btn[disabled] { opacity: .4; cursor: default; }
 .btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .count { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); min-width: 64px; text-align: center; }
@@ -129,13 +128,12 @@ tr.final td { font-weight: 700; }
 .track { background: var(--sunk); border-radius: 4px; height: 16px; overflow: hidden; }
 .fill { height: 100%; border-radius: 4px; }
 .barrow .v { font-family: var(--font-mono); font-size: 0.82rem; text-align: right; font-variant-numeric: tabular-nums; }
+.axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
 
 .hint { font-size: 0.82rem; color: var(--muted); text-align: center; }
 
-@media (max-width: 900px) {
-}
 @media (prefers-reduced-motion: no-preference) {
   .slide:not([hidden]) { animation: in .2s ease-out; }
   @keyframes in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -167,7 +165,7 @@ tr.final td { font-weight: 700; }
   </header>
   <div class="grid g3">
     <div class="stat"><span class="big">0.78 → 0.91</span><span class="l muted">routing correct at 1,000 agents, sealed test</span></div>
-    <div class="stat"><span class="big">0.113 → 0.014</span><span class="l muted">duplicate agents at 1,000</span></div>
+    <div class="stat"><span class="big">0.113 → 0.014</span><span class="l muted">duplicate agents at 1,000, per decision that should reuse one</span></div>
     <div class="stat"><span class="big">0</span><span class="l muted">unauthorized sends with the gate (6 without)</span></div>
   </div>
 </section>
@@ -246,7 +244,7 @@ user: any update from my contractor on the bathroom job?</pre>
   </header>
   <div class="grid g3">
     <div class="stat card"><span class="big bad">0.781</span><span class="l">routing correct at 1,000 agents, down from 0.893 at 50</span></div>
-    <div class="stat card"><span class="big bad">0.113</span><span class="l">duplicate rate at 1,000: about 1 decision in 9 made a second agent for an existing matter</span></div>
+    <div class="stat card"><span class="big bad">0.113</span><span class="l">duplicate rate at 1,000: about 1 in 9 of the decisions that should have reused an agent made a second one</span></div>
     <div class="stat card"><span class="big bad">35.4k</span><span class="l">prompt tokens per decision at 1,000, up from 15.1k at 200, and growing with every agent</span></div>
   </div>
   <div class="card">
@@ -331,11 +329,11 @@ user: any update from my contractor on the bathroom job?</pre>
     <h2>v2: make each card say what its agent is doing now</h2>
   </header>
   <div class="tablewrap"><table>
-    <tr><th>Change</th><th>What it does</th><th class="num">pass@1 lost when switched off<br>1,000 / 200 agents</th></tr>
-    <tr><td><b>Living summaries</b></td><td>After every run a cheap model updates the card: “Now” first, at most 70 words; rebuilt from the run log every 5th run.</td><td class="num">−0.027 / −0.052</td></tr>
-    <tr><td><b>Status rule</b></td><td>A progress question goes to the agent holding the matter. None fits: ask. Never create an agent just to check.</td><td class="num">−0.027 / −0.042</td></tr>
-    <tr><td><b>Search budget</b></td><td>The 4th <code>search_agents</code> call in a turn is refused. Long search loops were failing turns.</td><td class="num">−0.021 / −0.024</td></tr>
-    <tr><td><b>Second look (Jev)</b></td><td>On ~7% of turns, TypeSafe’s classifier checks a risky reuse. It can only split off a new topic.</td><td class="num">−0.015 / −0.012</td></tr>
+    <tr><th>Change</th><th>What it does</th><th class="num">pass@1 lost when switched off<br>200 / 1,000 agents</th></tr>
+    <tr><td><b>Living summaries</b></td><td>After every run a cheap model updates the card: “Now” first, at most 70 words; rebuilt from the run log every 5th run.</td><td class="num">−0.052 / −0.027</td></tr>
+    <tr><td><b>Status rule</b></td><td>A progress question goes to the agent holding the matter. None fits: ask. Never create an agent just to check.</td><td class="num">−0.042 / −0.027</td></tr>
+    <tr><td><b>Search budget</b></td><td>The 4th <code>search_agents</code> call in a turn is refused. Long search loops were failing turns.</td><td class="num">−0.024 / −0.021</td></tr>
+    <tr><td><b>Second look (Jev)</b></td><td>On ~7% of turns, TypeSafe’s classifier checks a risky reuse. It can only split off a new topic.</td><td class="num">−0.012 / −0.015</td></tr>
   </table></div>
   <p class="callout">Leave-one-out on dev: each change switched off inside the full system. Every one helps; summaries and the status rule carry most of the gain.</p>
 </section>
@@ -353,7 +351,7 @@ user: any update from my contractor on the bathroom job?</pre>
     <tr><td><b>F3</b> memory without limit</td><td>Compaction: old history folded into a summary; exact IDs pulled out by code and kept with 60 characters of context</td><td class="file">services/agents/memory.py</td><td>Recall 1.00 held-out; ~5.5k tokens vs 9–10k</td></tr>
     <tr><td><b>F4</b> no concurrency control</td><td>A FIFO lock per agent, so it never runs twice at once; at most 4 agents run together</td><td class="file">services/execution/runner.py</td><td>Unit tests</td></tr>
     <tr><td><b>F5</b> one global batch</td><td>The shared batch is gone: each result is delivered as soon as its agent finishes</td><td class="file">services/execution/runner.py</td><td>Unit tests</td></tr>
-    <tr><td><b>F6</b> racing turns</td><td>A durable inbox: one assistant turn at a time; results arriving mid-turn join the next; survives a restart</td><td class="file">services/inbox/</td><td>Unit tests</td></tr>
+    <tr><td><b>F6</b> racing turns</td><td>A durable inbox: one assistant turn at a time; results arriving mid-turn join the next; waiting items survive a restart, and a turn cut off mid-way is dropped rather than run twice</td><td class="file">services/inbox/</td><td>Unit tests</td></tr>
     <tr><td>Step limit</td><td>An agent that hits its limit reports what it already did (drafts, triggers) instead of failing</td><td class="file">agents/execution_agent/runtime.py</td><td>Unit tests</td></tr>
   </table></div>
 </section>
@@ -391,7 +389,7 @@ user: any update from my contractor on the bathroom job?</pre>
     </div>
     <div class="grid" style="gap:12px;align-content:start">
       <div class="stat card"><span class="big">+0.130</span><span class="l">final minus original at 1,000 agents, 95% interval [+0.071, +0.198]</span></div>
-      <div class="stat card"><span class="big"><span class="from">0.113 →</span> 0.014</span><span class="l">duplicates at 1,000: 3 in 324 samples, against v1’s 29</span></div>
+      <div class="stat card"><span class="big"><span class="from">0.113 →</span> 0.014</span><span class="l">duplicate rate at 1,000, over decisions that should reuse an agent; in raw counts, 3 of all 324 samples against v1’s 29</span></div>
       <div class="stat card"><span class="big"><span class="from">35.4k →</span> 23.5k</span><span class="l">prompt tokens per decision at 1,000, now flat with roster size</span></div>
     </div>
   </div>
@@ -457,7 +455,7 @@ user: any update from my contractor on the bathroom job?</pre>
       <h3>Better</h3>
       <ul style="margin:0;padding-left:18px;display:grid;gap:8px;color:var(--muted)">
         <li><b>It remembers the matter.</b> “How’s the Carl quote going?” goes to the thread it already has, with the latest status.</li>
-        <li><b>Far fewer duplicate conversations:</b> about 1 in 70 decisions at 1,000 tasks, down from 1 in 9.</li>
+        <li><b>Far fewer duplicate conversations:</b> at 1,000 tasks, about 1 in 70 of the times it should pick up an existing one, down from 1 in 9.</li>
         <li><b>Speed and cost stay flat</b> however many tasks you have.</li>
         <li><b>One reply per message,</b> and quick results arrive as soon as they’re ready.</li>
         <li><b>Nothing is sent without your yes</b> to that exact draft; edits ask again, and a fake “you approved” email gets flagged.</li>
@@ -496,7 +494,7 @@ user: any update from my contractor on the bathroom job?</pre>
     <tr><td class="step">9 Gate the send</td><td class="file">server/services/approvals/gate.py</td><td><code>check_send</code>: approved, same agent, same hash, or blocked</td></tr>
     <tr><td class="step">10 Update the card</td><td class="file">server/services/agents/summaries.py</td><td>“Now” first, 70 words; rebuild from the run log every 5th run</td></tr>
     <tr><td class="step">11 Deliver the result</td><td class="file">server/services/inbox/</td><td>One assistant turn at a time; mid-turn results join the next</td></tr>
-    <tr><td class="step">12 Retire idle agents</td><td class="file">server/services/agents/lifecycle.py</td><td>Hourly sweep: dormant at 7 days, archived at 30</td></tr>
+    <tr><td class="step">12 Retire idle agents</td><td class="file">server/services/agents/lifecycle.py</td><td>Hourly sweep: dormant at 7 days, archived at 30; an agent with a scheduled trigger stays active</td></tr>
   </table></div>
 </section>
 
@@ -605,6 +603,10 @@ user: any update from my contractor on the bathroom job?</pre>
     });
     bars.appendChild(grp);
   });
+  // Axis under the bars, so the 0.70 start is visible on the chart itself
+  var axis = document.createElement("div"); axis.className = "barrow";
+  axis.innerHTML = '<span></span><span class="axis"><span>0.70</span><span>0.85</span><span>1.00</span></span><span></span>';
+  bars.appendChild(axis);
 
   var start = 0;
   var h = (location.hash || "").slice(1);
